@@ -1,11 +1,64 @@
-const money = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
-const amount=document.querySelector('#amount'), range=document.querySelector('#amountRange'), result=document.querySelector('#result');
-function updateAmount(v){const n=Math.max(0,Math.min(500000,Number(v)||0));amount.value=n;range.value=n;result.textContent=money(n)}
-amount.addEventListener('input',()=>updateAmount(amount.value));range.addEventListener('input',()=>updateAmount(range.value));updateAmount(amount.value);
-document.querySelector('#year').textContent=new Date().getFullYear();
-document.querySelector('#menu').addEventListener('click',()=>document.querySelector('#nav').classList.toggle('show'));
-document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('#nav').classList.remove('show')));
-const modal=document.querySelector('#modal'), form=document.querySelector('#authForm');let mode='login';
-function setMode(next){mode=next;const reg=mode==='register';document.querySelector('#modal-eyebrow').textContent=reg?'CREATE PROFILE':'MEMBER ACCESS';document.querySelector('#modal-title').textContent=reg?'Create your account':'Welcome back';document.querySelector('#modal-subtitle').textContent='Front-end demonstration only. Real authentication needs a secure server.';document.querySelector('#name-wrap').classList.toggle('hidden',!reg);document.querySelector('#sponsor-wrap').classList.toggle('hidden',!reg);document.querySelector('#fullName').required=reg;document.querySelector('#auth-submit').textContent=reg?'Create demo account':'Login';document.querySelector('#form-switch').innerHTML=reg?'Already registered? <button type="button" id="switch-mode">Login</button>':'New here? <button type="button" id="switch-mode">Create account</button>';document.querySelector('#switch-mode').addEventListener('click',()=>setMode(reg?'login':'register'));document.querySelector('#form-message').textContent='';document.querySelector('#password').autocomplete=reg?'new-password':'current-password'}
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false');setMode(b.dataset.open)}));document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}});
-form.addEventListener('submit',e=>{e.preventDefault();const email=document.querySelector('#email').value.trim().toLowerCase(),password=document.querySelector('#password').value;const msg=document.querySelector('#form-message');if(mode==='register'){const users=JSON.parse(localStorage.getItem('minebnb_demo_users')||'{}');if(users[email]){msg.textContent='This demo email already exists.';return}users[email]={name:document.querySelector('#fullName').value.trim(),password,sponsor:document.querySelector('#sponsor').value.trim()};localStorage.setItem('minebnb_demo_users',JSON.stringify(users));msg.textContent='Demo profile created in this browser. Do not use real credentials.'}else{const users=JSON.parse(localStorage.getItem('minebnb_demo_users')||'{}');if(users[email]?.password===password){msg.textContent=`Demo login successful. Welcome, ${users[email].name}.`;}else{msg.textContent='Demo account not found. Create a demo account first.'}}});
+const LEVELS = [
+  {name:"Jade", left:50, right:50, reward:"1 BNB / 3 Months"},
+  {name:"Dragon Silver", left:100, right:100, reward:"2 BNB / 3 Months"},
+  {name:"Dragon Golden", left:300, right:300, reward:"3 BNB / 3 Months"},
+  {name:"Dragon Diamond", left:500, right:500, reward:"4 BNB / 3 Months"},
+  {name:"Dragon Platinum", left:1000, right:1000, reward:"5 BNB / 3 Months"},
+  {name:"Dragon Imperial", left:3000, right:3000, reward:"8 BNB / 3 Months"},
+  {name:"Dragon Eternal", left:5000, right:5000, reward:"10 BNB / 3 Months"},
+  {name:"Dragon King", left:10000, right:10000, reward:"1 BNB / Day"}
+];
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderLevels(){
+  $("publicLevelTable").innerHTML = LEVELS.map((l,i)=>`<tr><td>${i+1}</td><td>${l.name}</td><td>${l.left.toLocaleString()} : ${l.right.toLocaleString()}</td><td>${l.reward}</td></tr>`).join("");
+}
+function calculate(){
+  const left = Math.max(0, Number($("leftVolume").value)||0);
+  const right = Math.max(0, Number($("rightVolume").value)||0);
+  const leftJoins = Math.max(0, Math.floor(Number($("leftJoins").value)||0));
+  const rightJoins = Math.max(0, Math.floor(Number($("rightJoins").value)||0));
+  const unit = Math.max(1, Number($("pairUnit").value)||50);
+  const direct = (leftJoins + rightJoins) * 20;
+  const pairs = Math.floor(Math.min(left,right) / unit);
+  const pairIncome = pairs * 3;
+  $("directIncome").textContent = money(direct);
+  $("matchedPairs").textContent = pairs.toLocaleString();
+  $("pairIncome").textContent = money(pairIncome);
+  $("totalIncome").textContent = money(direct + pairIncome);
+  const eligible = LEVELS.filter(l=>left>=l.left && right>=l.right);
+  const current = eligible.length ? eligible[eligible.length-1] : null;
+  $("levelBadge").textContent = current ? `Level ${LEVELS.indexOf(current)+1}: ${current.name}` : "Not qualified";
+  $("levelRows").innerHTML = LEVELS.map((l,i)=>{
+    const ok = left>=l.left && right>=l.right;
+    return `<div class="level-row ${ok?"active":""}"><span class="level-name">${i+1}. ${l.name}</span><span class="threshold">${l.left.toLocaleString()} : ${l.right.toLocaleString()}</span><span class="reward">${ok?"Qualified":"Not yet"}</span></div>`;
+  }).join("");
+}
+["leftVolume","rightVolume","leftJoins","rightJoins","pairUnit"].forEach(id=>$(id).addEventListener("input",calculate));
+$("resetCalc").addEventListener("click",()=>{ $("leftVolume").value=500; $("rightVolume").value=350; $("leftJoins").value=2; $("rightJoins").value=1; $("pairUnit").value=50; calculate(); });
+
+const loginModal=$("loginModal"), dashboardModal=$("dashboardModal");
+$("openLogin").onclick=()=>loginModal.classList.remove("hidden");
+$("closeLogin").onclick=()=>loginModal.classList.add("hidden");
+$("closeDashboard").onclick=()=>dashboardModal.classList.add("hidden");
+$("loginSubmit").onclick=()=>{
+  const u=$("loginUser").value.trim(), p=$("loginPass").value;
+  if(p!=="demo123" || !["admin","member"].includes(u)){
+    $("loginError").textContent="Invalid demo credentials. Please use one of the sample accounts.";
+    return;
+  }
+  $("loginError").textContent="";
+  loginModal.classList.add("hidden");
+  $("dashboardTitle").textContent=u==="admin"?"Admin dashboard":"Member dashboard";
+  $("dashboardRole").textContent=u==="admin"?"Signed in as demo administrator.":"Signed in as demo member.";
+  $("dashName").textContent=u==="admin"?"Admin":"Demo Member";
+  $("adminTools").classList.toggle("hidden",u!=="admin");
+  dashboardModal.classList.remove("hidden");
+};
+$("logout").onclick=()=>dashboardModal.classList.add("hidden");
+$("saveAnnouncement").onclick=()=>{
+  const val=$("announcement").value;
+  try{localStorage.setItem("minebnb_demo_announcement",val);$("saveStatus").textContent="Saved in this browser only.";}catch(e){$("saveStatus").textContent="Local storage unavailable.";}
+};
+try{const saved=localStorage.getItem("minebnb_demo_announcement");if(saved)$("announcement").value=saved;}catch(e){}
+renderLevels();calculate();
