@@ -1,21 +1,31 @@
-# MineBNB website prototype
+# MineBNB — Front-end demo ZIP
 
-A responsive, static front-end prototype using the supplied MineBNB logo and a black/gold theme.
+This is a static, browser-only prototype based on the plan details supplied in the conversation.
 
-## Run locally
+## Run it
+1. Extract the ZIP.
+2. Open `index.html` in Chrome, Edge, or Firefox.
+3. Use the calculator and demo login.
 
-Open `index.html` in a modern browser, or serve this folder with any static web server.
+## Demo login
+- Admin: `admin` / `demo123`
+- Member: `member` / `demo123`
 
-## Included
-- Responsive landing page and navigation
-- Feature overview sections
-- Contribution amount input/range calculator (shows only the amount entered; it does not calculate yield)
-- Demo registration/login modal using browser localStorage
-- Supplied MineBNB logo asset
+## What works
+- Responsive landing page
+- BNB ecosystem information section
+- Proposed plan overview
+- Interactive direct-income and binary-pair calculator
+- Eight-level qualification display
+- Local-only admin/member demo login
+- Admin announcement saved in the current browser's local storage
 
-## Important limitations before production
-The reference website currently displays a **Page Under Maintenance** notice. The JavaScript pasted separately is browser/network monitoring and wallet-library code, not the site's business rules, login backend, or calculator logic. Consequently, this prototype does not claim to reproduce Kanha Associates' exact private calculations or backend.
+## Important limitations
+This is **not a production application**. Authentication is simulated in JavaScript and can be bypassed. There is no backend, real database, user registration, password security, API, payment processing, wallet connection, blockchain mining, or actual BNB distribution. Do not use real customer information or money with this demo.
 
-The registration/login is a browser-only demo. It stores demo credentials in localStorage and is **not secure or suitable for real users**. Before launch, replace it with a backend (e.g. FastAPI/Node), hashed passwords, verified email/phone OTP, session management, database, rate limiting, audit logs, role-based admin, and secure hosting.
+The plan's matching-volume unit was not explicitly defined. For demonstration, the calculator assumes one pair for each `$50` on both sides and uses the lower side's volume. Change the pair-unit field to test other assumptions. Level thresholds are checked against the entered left and right volumes independently. These assumptions must be confirmed before any real implementation.
 
-No deposit, withdrawal, custody, blockchain transaction, APY, profit, referral commission or payout is implemented. Any real plan terms, rates, eligibility, fees, taxes, risk disclosures and legal compliance must be supplied and reviewed before implementation. Do not advertise guaranteed returns.
+All earnings/reward numbers are user-provided plan figures and are unverified. The site must not be presented as promising or guaranteeing investment returns. Obtain qualified legal, financial, and smart-contract review before operating any real-money or token-reward programme.
+
+## Deploy as a static preview
+You can upload the extracted files to a GitHub repository and enable GitHub Pages, or deploy the folder as a static site on Render / Netlify. This ZIP is front-end only; a real secure login/admin system requires a server and database.
